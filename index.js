@@ -35,15 +35,49 @@ function createTodoNode(todo, index) {
     if (todo.completed) {
         textSpan.style.textDecoration = 'line-through';
     }
-    // Add double-click event listener to edit todo
-    textSpan.addEventListener("dblclick", () => {
-        const newText = prompt("Edit todo", todo.text);
-        if (newText !== null) {
-            todo.text = newText.trim()
-            textSpan.textContent = todo.text;
-            saveTodos();
+
+    // Function to handle editing
+    function startEditing() {
+        const inputField = document.createElement("input");
+        inputField.type = "text";
+        inputField.value = todo.text;
+        inputField.className = "edit-input";
+
+        // Hide the span and show input
+        textSpan.style.display = "none";
+        li.insertBefore(inputField, editBtn);
+        inputField.focus();
+
+        function saveEdit() {
+            const newText = inputField.value.trim();
+            if (newText !== "") {
+                todo.text = newText;
+                textSpan.textContent = newText;
+                saveTodos();
+            }
+            textSpan.style.display = "";
+            inputField.remove();
         }
-    })
+
+        // Save on enter
+        inputField.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                saveEdit();
+            } else if (e.key === "Escape") {
+                textSpan.style.display = "";
+                inputField.remove();
+            }
+        });
+
+        // Save on blur (clicking outside)
+        inputField.addEventListener("blur", saveEdit);
+    }
+
+    // Edit Todo Button
+    const editBtn = document.createElement('button');
+    editBtn.textContent = "Edit";
+    editBtn.style.marginRight = '8px';
+    editBtn.addEventListener('click', startEditing);
 
     // Delete Todo Button 
     const delBtn = document.createElement('button');
@@ -56,6 +90,7 @@ function createTodoNode(todo, index) {
 
     li.appendChild(checkbox);
     li.appendChild(textSpan);
+    li.appendChild(editBtn);
     li.appendChild(delBtn);
     return li
 }
